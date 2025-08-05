@@ -1,0 +1,101 @@
+<?php
+/**
+ * @description Toolbar for the edit widget form and the js script to handle the form submission
+ * JS inline because this template is requested by ajax
+ * @author Cedrick Plante
+ * @copyright 2024 Lumeo
+ */
+
+/** @var $block Lumeo\EditWidget\Block\Adminhtml\Widget\Container */
+/** @var $escaper Magento\Framework\Escaper */
+?>
+
+<?php if ($block->getButtonsHtml('toolbar')): ?>
+    <form
+        id="edit_widget_form"
+        action="<?= $escaper->escapeUrl($block->getBuildWidgetUrl()) ?>"
+        data-target-input="<?= $escaper->escapeHtmlAttr($block->getInputTargetId()) ?>"
+        data-cursor-start="<?= $escaper->escapeHtmlAttr($block->getCursorStart()) ?>"
+        data-cursor-end="<?= $escaper->escapeHtmlAttr($block->getCursorEnd()) ?>"
+    >
+        <div class="page-main-actions" >
+            <div class="page-actions">
+                <div class="page-actions-buttons">
+                    <?= /* @noEscape */ $block->getButtonsHtml('toolbar') ?>
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" name="widget_type" value="<?= $escaper->escapeHtmlAttr($block->getWidgetType()) ?>" />
+        <?= $block->getChildHtml('wysiwyg_widget_options') ?>
+    </form>
+
+    <script>
+        require(['prototype'], function () {
+            const editWidgetForm = document.getElementById("edit_widget_form");
+            const btnCancel = editWidgetForm.querySelector("#widget_edit_cancel");
+            const targetInputId = editWidgetForm.getAttribute('data-target-input');
+            const cursorStart = editWidgetForm.getAttribute('data-cursor-start');
+            const cursorEnd = editWidgetForm.getAttribute('data-cursor-end');
+
+            const updateTextAreaContent = (response, targetInput) => {
+                if(response.responseText){
+                    const element = document.createElement("div");
+                    element.innerHTML = response.responseText;
+
+                    const imgElement = element.querySelector("img");
+
+                    if(imgElement){
+                        const inputValue = targetInput.value;
+                        const cursorStartInt = parseInt(cursorStart);
+                        const cursorEndInt = parseInt(cursorEnd);
+                        const newValue = inputValue.substring(0, cursorEndInt) +
+                            imgElement.getAttribute('title') +
+                            inputValue.substring(cursorEndInt);
+
+                        targetInput.value = newValue.substring(0, cursorStartInt) + newValue.substring(cursorEndInt);
+                        targetInput.dispatchEvent(new InputEvent('input'));
+                    }
+                }
+            };
+
+            const getFormAsParams = () => {
+                const formElements = [];
+                let i = 0;
+
+                Form.getElements(editWidgetForm).each(function (e) {
+                    if (!e.closest('.skip-submit, .no-display')) {
+                        formElements[i] = e;
+                        i++;
+                    }
+                });
+
+                return Form.serializeElements(formElements);
+            }
+
+            const init = () => {
+                btnCancel.addEventListener("click", () => {
+                    widgetTools.dialogWindow.modal('closeModal');
+                });
+
+                if(targetInputId && cursorStart && cursorEnd){
+                    const targetInput = document.getElementById(targetInputId);
+
+                    editWidgetForm.addEventListener("submit", e => {
+                        e.preventDefault();
+
+                        new Ajax.Request(editWidgetForm.getAttribute("action"), {
+                            parameters: getFormAsParams(),
+                            onComplete: function (response) {
+                                updateTextAreaContent(response, targetInput);
+                                widgetTools.dialogWindow.modal('closeModal');
+                            }
+                        });
+                    });
+                }
+            }
+
+            init();
+        })
+    </script>
+<?php endif; ?>

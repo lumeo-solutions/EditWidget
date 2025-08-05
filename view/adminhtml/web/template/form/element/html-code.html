@@ -1,0 +1,66 @@
+<!--
+/**
+ * @description Override magento/module-page-builder/view/adminhtml/web/template/form/element/html-code.html
+ * @author Cedrick Plante
+ * @copyright 2024 Lumeo
+ */
+-->
+
+<div class="admin__control-wysiwig">
+    <div id="buttonspagebuilder_html_form_html" class="buttons-set">
+        <button type="button"
+                class="scalable action-add-widget plugin"
+                click="clickInsertWidget">
+            <span>
+                <span>
+                    <span translate="'Insert Widget...'"></span>
+                </span>
+            </span>
+        </button>
+        <!-- /** Adding the edit widget button */ -->
+        <button type="button"
+                click="clickEditWidget"
+                enable="btnEditWidgetEnabled"
+                >
+            <span>
+                <span>
+                    <span translate="'Edit Widget...'"></span>
+                </span>
+            </span>
+        </button>
+        <!-- /** end */ -->
+        <button type="button"
+                class="scalable action-add-image plugin"
+                click="clickInsertImage">
+            <span>
+                <span>
+                    <span translate="'Insert Image...'"></span>
+                </span>
+            </span>
+        </button>
+        <button type="button"
+                class="scalable add-variable plugin"
+                click="clickInsertVariable">
+            <span>
+                <span>
+                    <span translate="'Insert Variable...'"></span>
+                </span>
+            </span>
+        </button>
+    </div>
+</div>
+<textarea class="admin__control-textarea" click="clickTextarea" data-bind="
+    value: value,
+    valueUpdate: 'keydown',
+    hasFocus: focused,
+    event: { input: onTextareaInput },
+    attr: {
+        name: inputName,
+        cols: cols,
+        rows: rows,
+        'aria-describedby': noticeId,
+        placeholder: placeholder,
+        id: uid,
+        disabled: disabled,
+    }"
+></textarea>

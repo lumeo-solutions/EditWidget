@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/**
+ * @description Override the default form component for the HTML page builder element
+ * @author Cedrick Plante
+ * @copyright 2024 Lumeo
+ */
+-->
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd" extends="pagebuilder_base_form">
+    <fieldset name="general" sortOrder="20">
+        <field name="html" formElement="textarea" sortOrder="10" component="Lumeo_EditWidget/js/form/element/html-code" class="Magento\PageBuilder\Component\Form\HtmlCode">
+        </field>
+    </fieldset>
+</form>
